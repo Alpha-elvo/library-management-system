@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api from '../api'
+import { useReadingList } from '../context/ReadingListContext'
 
 function BookDetail() {
+  const { readingList, addBook } = useReadingList()
   const { id } = useParams()
   const [book, setBook] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -44,12 +46,24 @@ function BookDetail() {
 
   if (!book) return <p>Book not found.</p>
 
+  const isInReadingList = readingList.some(
+    (savedBook) => savedBook.id === book.id,
+  )
+
   return (
     <main>
       <Link to="/">← Back to catalog</Link>
 
       <article>
         <h1>{book.title}</h1>
+
+        <button
+          type="button"
+          onClick={() => addBook(book)}
+          disabled={isInReadingList}
+        >
+          {isInReadingList ? 'Already in Reading List' : 'Add to Reading List'}
+        </button>
         <p><strong>Author:</strong> {book.author}</p>
         <p><strong>Genre:</strong> {book.genre?.name || 'Uncategorized'}</p>
         <p><strong>ISBN:</strong> {book.isbn}</p>
